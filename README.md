@@ -21,13 +21,11 @@ Een lichtgewicht, zelfgehost dashboard dat al je homelab-diensten samenbrengt in
 
 ## Screenshots
 
-> Voeg na publicatie je eigen screenshot toe op `docs/screenshots/dashboard.png` (bijv. via `git add docs/screenshots/dashboard.png`).
-
 ![Homelab Command Center Dashboard](docs/screenshots/dashboard.png)
 
 ## Deployment in Portainer (Stack)
 
-Kopieer onderstaande `docker-compose.yml` rechtstreeks in een nieuwe **Portainer Stack** en vervang `<gebruikersnaam>/<repo>` door jouw GitHub-gebruikersnaam en repositorynaam. Je hoeft lokaal niets te bouwen.
+Kopieer onderstaande `docker-compose.yml` rechtstreeks in een nieuwe **Portainer Stack**. Het image wordt direct vanaf GitHub Container Registry (`ghcr.io/ziasdezutter/homelab-hub:latest`) binnengehaald — je hoeft lokaal niets te bouwen.
 
 ```yaml
 services:
