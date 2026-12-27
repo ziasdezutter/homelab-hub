@@ -1,0 +1,96 @@
+services:
+  homelab-hub:
+    build: .
+    image: homelab-hub:latest
+    container_name: homelab-hub
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT: ${PORT:-3000}
+      DASHBOARD_TITLE: ${DASHBOARD_TITLE:-Homelab Command Center}
+      POLL_TIMEOUT_MS: ${POLL_TIMEOUT_MS:-4000}
+      CACHE_TTL_MS: ${CACHE_TTL_MS:-10000}
+      ALLOW_INSECURE_TLS: ${ALLOW_INSECURE_TLS:-false}
+      DATA_DIR: ${DATA_DIR:-/data}
+
+      # Pi-hole
+      PIHOLE_URL: ${PIHOLE_URL:-}
+      PIHOLE_PUBLIC_URL: ${PIHOLE_PUBLIC_URL:-}
+      PIHOLE_API_TOKEN: ${PIHOLE_API_TOKEN:-}
+      PIHOLE_API_VERSION: ${PIHOLE_API_VERSION:-auto}
+      PIHOLE_INSECURE_TLS: ${PIHOLE_INSECURE_TLS:-false}
+
+      # Portainer
+      PORTAINER_URL: ${PORTAINER_URL:-}
+      PORTAINER_PUBLIC_URL: ${PORTAINER_PUBLIC_URL:-}
+      PORTAINER_API_KEY: ${PORTAINER_API_KEY:-}
+      PORTAINER_INSECURE_TLS: ${PORTAINER_INSECURE_TLS:-true}
+
+      # Immich
+      IMMICH_URL: ${IMMICH_URL:-}
+      IMMICH_PUBLIC_URL: ${IMMICH_PUBLIC_URL:-}
+      IMMICH_API_KEY: ${IMMICH_API_KEY:-}
+      IMMICH_INSECURE_TLS: ${IMMICH_INSECURE_TLS:-false}
+
+      # TrueNAS
+      TRUENAS_URL: ${TRUENAS_URL:-}
+      TRUENAS_PUBLIC_URL: ${TRUENAS_PUBLIC_URL:-}
+      TRUENAS_API_KEY: ${TRUENAS_API_KEY:-}
+      TRUENAS_INSECURE_TLS: ${TRUENAS_INSECURE_TLS:-false}
+
+      # Router
+      ROUTER_URL: ${ROUTER_URL:-}
+      ROUTER_PUBLIC_URL: ${ROUTER_PUBLIC_URL:-}
+      ROUTER_WAN_CHECK_URL: ${ROUTER_WAN_CHECK_URL:-}
+      ROUTER_INSECURE_TLS: ${ROUTER_INSECURE_TLS:-true}
+
+      # Nginx Proxy Manager
+      NPM_URL: ${NPM_URL:-}
+      NPM_PUBLIC_URL: ${NPM_PUBLIC_URL:-}
+      NPM_IDENTITY: ${NPM_IDENTITY:-}
+      NPM_SECRET: ${NPM_SECRET:-}
+      NPM_INSECURE_TLS: ${NPM_INSECURE_TLS:-false}
+
+      # Crafty Controller
+      CRAFTY_URL: ${CRAFTY_URL:-}
+      CRAFTY_PUBLIC_URL: ${CRAFTY_PUBLIC_URL:-}
+      CRAFTY_API_TOKEN: ${CRAFTY_API_TOKEN:-}
+      CRAFTY_INSECURE_TLS: ${CRAFTY_INSECURE_TLS:-true}
+
+      # Home Assistant
+      HOMEASSISTANT_URL: ${HOMEASSISTANT_URL:-}
+      HOMEASSISTANT_PUBLIC_URL: ${HOMEASSISTANT_PUBLIC_URL:-}
+      HOMEASSISTANT_TOKEN: ${HOMEASSISTANT_TOKEN:-}
+      HOMEASSISTANT_INSECURE_TLS: ${HOMEASSISTANT_INSECURE_TLS:-false}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    read_only: true
+    volumes:
+      - homelab_hub_data:/data
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    # Optioneel: koppel aan het externe netwerk van Nginx Proxy Manager om
+    # via servicenaam (homelab-hub:3000) te proxyen zonder hostpoort open te zetten.
+    # networks:
+    #   - default
+    #   - npm_proxy
+
+volumes:
+  homelab_hub_data:
+
+# networks:
+#   npm_proxy:
+#     external: true
