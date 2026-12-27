@@ -1,5 +1,5 @@
-# Stage 1: build frontend + backend
-FROM node:22-alpine AS builder
+# Stage 1: build frontend + backend natively on host architecture (avoids QEMU hangs)
+FROM --platform=$BUILDPLATFORM node:22-alpine AS builder
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -11,14 +11,9 @@ COPY backend ./backend
 COPY frontend ./frontend
 RUN npm run build
 
-# Stage 2: lean runtime image with only backend production dependencies
-FROM node:22-alpine AS runtime
+# Stage 2: install pure-JS backend production dependencies natively
+FROM --platform=$BUILDPLATFORM node:22-alpine AS prod-deps
 WORKDIR /app
-
-ENV NODE_ENV=production \
-    PORT=3000 \
-    STATIC_DIR=/app/public \
-    DATA_DIR=/data
 
 COPY package.json package-lock.json ./
 COPY backend/package.json ./backend/
@@ -27,6 +22,18 @@ RUN npm ci --omit=dev --workspace=backend --include-workspace-root=false \
     && npm cache clean --force \
     && rm -rf /app/frontend
 
+# Stage 3: lean target-platform runtime image (no Node/npm under QEMU)
+FROM node:22-alpine AS runtime
+WORKDIR /app
+
+ENV NODE_ENV=production \
+    PORT=3000 \
+    STATIC_DIR=/app/public \
+    DATA_DIR=/data
+
+COPY --from=prod-deps /app/package.json ./
+COPY --from=prod-deps /app/backend/package.json ./backend/
+COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=builder /app/backend/dist ./backend/dist
 COPY --from=builder /app/frontend/dist ./public
 
